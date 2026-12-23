@@ -1,17 +1,27 @@
-import { auth } from "@/lucia/lucia";
 import * as context from "next/headers";
+import {
+  AUTH_SESSION_COOKIE_NAME,
+  validateAuthSessionToken,
+} from "./auth/auth_session";
+import prisma from "@/prisma/prisma";
 
 export const getUser = async () => {
   const cookies = await context.cookies();
-  const sessionId = cookies.get(auth.sessionCookieName)?.value;
+  const sessionToken = cookies.get(AUTH_SESSION_COOKIE_NAME)?.value;
 
-  if (!sessionId) {
+  if (!sessionToken) {
     return null;
   }
 
-  const { user } = sessionId
-    ? await auth.validateSession(sessionId)
-    : { user: null };
+  const { userId } = sessionToken
+    ? ((await validateAuthSessionToken(sessionToken)) ?? { userId: null })
+    : { userId: null };
 
-  return user;
+  return userId
+    ? await prisma.user.findUnique({
+        where: {
+          id: userId,
+        },
+      })
+    : null;
 };

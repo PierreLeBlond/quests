@@ -15,13 +15,13 @@ const StepsPage = async ({
 }) => {
   const { questId } = await params;
   const user = await getUser();
-  const quest = user ? await getUserQuest(user, questId) : null;
+  const quest = user ? await getUserQuest(user.id, questId) : null;
 
   return (
     <>
       <h1 className="fixed top-0 left-0 p-2 text-3xl font-bold">Quest</h1>
       <h2 className="fixed top-8 left-0 p-2 text-xs text-stone-500">
-        {user ? user.username : "Local"}
+        {user ? user.github_username : "Local"}
       </h2>
       <Link
         href="/quests"

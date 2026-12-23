@@ -1,10 +1,10 @@
 import prisma from "@/prisma/prisma";
 
-export const getUserQuests = async (user: { id: string }) =>
+export const getUserQuests = async (userId: string) =>
   prisma.quest.findMany({
     where: {
       user: {
-        id: user.id,
+        id: userId,
       },
     },
     include: {

@@ -1,10 +1,12 @@
 import * as context from "next/headers";
-import { auth, githubAuth } from "@/lucia/lucia";
 import prisma from "@/prisma/prisma";
-import { OAuth2RequestError } from "arctic";
-import { generateIdFromEntropySize } from "lucia";
+import { generateRandomId } from "@/lib/utils";
+import {
+  AUTH_SESSION_COOKIE_NAME,
+  createAuthSession,
+} from "@/lib/auth/auth_session";
 
-interface GitHubUser {
+interface GithubUser {
   id: string;
   login: string;
 }
@@ -22,13 +24,51 @@ export const GET = async (request: Request) => {
   }
 
   try {
-    const tokens = await githubAuth.validateAuthorizationCode(code);
+    // const tokens = await githubAuth.validateAuthorizationCode(code);
+    // Get the token from github using code
+    // Create an application/x-www-form-urlencoded request body.
+    const accessTokenRequestBody = new URLSearchParams();
+    accessTokenRequestBody.set("grant_type", "authorization_code");
+    accessTokenRequestBody.set("code", code);
+
+    // Must be the same as the redirect_uri parameter value in the authorization request.
+    // Must be omitted if it wasn't include in the authorization request.
+    accessTokenRequestBody.set(
+      "redirect_uri",
+      `${process.env.NEXT_PUBLIC_BASE_URL}${process.env.NEXT_PUBLIC_BASE_PATH}/login/github/verification`,
+    );
+
+    // See comment on Authorization header.
+    // Client secret is optional if you didn't get one when you registered the OAuth client.
+    if (!process.env.GITHUB_CLIENT_ID || !process.env.GITHUB_CLIENT_SECRET) {
+      throw new Error("Missing github client id or secret");
+    }
+    accessTokenRequestBody.set("client_id", process.env.GITHUB_CLIENT_ID);
+    accessTokenRequestBody.set(
+      "client_secret",
+      process.env.GITHUB_CLIENT_SECRET,
+    );
+
+    const githubTokenResponse = await fetch(
+      "https://github.com/login/oauth/access_token",
+      {
+        method: "POST",
+        body: accessTokenRequestBody,
+        headers: {
+          Accept: "application/json",
+        },
+      },
+    );
+
+    const tokenData = await githubTokenResponse.json();
     const githubUserResponse = await fetch("https://api.github.com/user", {
       headers: {
-        Authorization: `Bearer ${tokens.accessToken()}`,
+        Authorization: `Bearer ${tokenData.accessToken}`,
       },
     });
-    const githubUser: GitHubUser = await githubUserResponse.json();
+    const githubUser: GithubUser = await githubUserResponse.json();
+
+    console.log({ githubUser });
 
     const existingUser = await prisma.user.findUnique({
       where: {
@@ -37,13 +77,8 @@ export const GET = async (request: Request) => {
     });
 
     if (existingUser) {
-      const session = await auth.createSession(existingUser.id, {});
-      const sessionCookie = auth.createSessionCookie(session.id);
-      cookies.set(
-        sessionCookie.name,
-        sessionCookie.value,
-        sessionCookie.attributes,
-      );
+      const { authSessionToken } = await createAuthSession(existingUser.id);
+      cookies.set(AUTH_SESSION_COOKIE_NAME, authSessionToken);
       return new Response(null, {
         status: 302,
         headers: {
@@ -52,38 +87,25 @@ export const GET = async (request: Request) => {
       });
     }
 
-    const userId = generateIdFromEntropySize(10);
+    const userId = generateRandomId();
 
     await prisma.user.create({
       data: {
         id: userId,
-
         github_username: githubUser.login,
       },
     });
 
-    const session = await auth.createSession(userId, {});
-    const sessionCookie = auth.createSessionCookie(session.id);
-    cookies.set(
-      sessionCookie.name,
-      sessionCookie.value,
-      sessionCookie.attributes,
-    );
+    const { authSessionToken } = await createAuthSession(userId);
+    cookies.set(AUTH_SESSION_COOKIE_NAME, authSessionToken);
+
     return new Response(null, {
       status: 302,
       headers: {
         Location: `${process.env.NEXT_PUBLIC_BASE_URL}${process.env.NEXT_PUBLIC_BASE_PATH}`,
       },
     });
-  } catch (e) {
-    // the specific error message depends on the provider
-    if (e instanceof OAuth2RequestError) {
-      // invalid code
-      return new Response(null, {
-        status: 400,
-      });
-    }
-    console.error(e);
+  } catch {
     return new Response(null, {
       status: 500,
     });

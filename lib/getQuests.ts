@@ -8,5 +8,5 @@ export const getQuests = async () => {
     return null;
   }
 
-  return getUserQuests(user);
+  return getUserQuests(user.id);
 };

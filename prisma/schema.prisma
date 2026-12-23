@@ -1,13 +1,12 @@
 generator client {
-  provider      = "prisma-client-js"
-  output        = "./generated/client"
+  provider      = "prisma-client"
+  output        = "./generated"
   // Deploy server needs openssl 1.1.x rather than 3.x
   binaryTargets = ["native", "debian-openssl-1.1.x"]
 }
 
 datasource db {
-  provider = "postgres"
-  url      = env("DATABASE_URL")
+  provider = "postgresql"
 }
 
 model User {
@@ -20,10 +19,11 @@ model User {
 }
 
 model Session {
-  id        String   @id @unique
-  userId    String
-  expiresAt DateTime
-  user      User     @relation(references: [id], fields: [userId], onDelete: Cascade)
+  id          String   @id @unique
+  userId      String
+  secretHash  Bytes
+  expiresAt   DateTime
+  user        User     @relation(references: [id], fields: [userId], onDelete: Cascade)
 }
 
 model Quest {

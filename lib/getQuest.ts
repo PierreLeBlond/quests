@@ -8,5 +8,5 @@ export const getQuest = async (questId: string) => {
     return null;
   }
 
-  return getUserQuest(user, questId);
+  return getUserQuest(user.id, questId);
 };

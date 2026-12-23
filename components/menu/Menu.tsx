@@ -10,7 +10,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 import { getUser } from "@/lib/getUser";
-import { auth } from "@/lucia/lucia";
 import { ThemeSwitch } from "./ThemeSwitch";
 import Link from "next/link";
 
@@ -18,7 +17,7 @@ const Menu = async () => {
   const logout = async () => {
     "use server";
 
-    const sessionId = auth.readSessionCookie("auth_session=abc");
+    /*const sessionId = auth.readSessionCookie("auth_session=abc");
     const { session } = sessionId
       ? await auth.validateSession(sessionId)
       : { session: null };
@@ -34,7 +33,7 @@ const Menu = async () => {
         sessionCookie.value,
         sessionCookie.attributes,
       );
-    }
+    }*/
 
     redirect("/login");
   };

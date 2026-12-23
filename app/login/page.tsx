@@ -1,4 +1,4 @@
-import { Github, HardDrive } from "lucide-react";
+import { GitBranch, HardDrive } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 
@@ -8,7 +8,7 @@ function LoginPage() {
       <h1 className="pb-16 text-3xl font-bold">QUESTS</h1>
       <Link href="/login/github" className="w-full">
         <Button className="w-full">
-          <Github className="mr-2 h-4 w-4" />
+          <GitBranch className="mr-2 h-4 w-4" />
           Connect with github
         </Button>
       </Link>
