@@ -1,33 +1,26 @@
+import { db } from "@/prisma/db";
 import { AuthSession } from "./auth_session";
-import prisma from "@/prisma/prisma";
 
 export const addAuthSessionToDatabase = async (authSession: AuthSession) => {
-  await prisma.session.create({
-    data: {
-      id: authSession.id,
-      userId: authSession.userId,
-      secretHash: authSession.secretHash,
-      expiresAt: authSession.expiresAt,
-    },
+  await db.orm.public.Session.create({
+    id: authSession.id,
+    userId: authSession.userId,
+    secretHash: authSession.secretHash,
+    expiresAt: authSession.expiresAt,
   });
 };
 
 export const getAuthSessionFromDatabase = async (authSessionId: string) => {
-  const session = await prisma.session.findUnique({
-    where: {
-      id: authSessionId,
-    },
-  });
+  const session = await db.orm.public.Session.where({
+    id: authSessionId,
+  }).first();
   return session;
 };
 
 export const updateAuthSessionInDatabase = async (authSession: AuthSession) => {
-  await prisma.session.update({
-    where: {
-      id: authSession.id,
-    },
-    data: {
-      expiresAt: authSession.expiresAt,
-    },
+  await db.orm.public.Session.where({
+    id: authSession.id,
+  }).updateFirst({
+    expiresAt: authSession.expiresAt,
   });
 };

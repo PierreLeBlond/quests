@@ -3,7 +3,7 @@ import {
   AUTH_SESSION_COOKIE_NAME,
   validateAuthSessionToken,
 } from "./auth/auth_session";
-import prisma from "@/prisma/prisma";
+import { db } from "@/prisma/db";
 
 export const getUser = async () => {
   const cookies = await context.cookies();
@@ -18,10 +18,8 @@ export const getUser = async () => {
     : { userId: null };
 
   return userId
-    ? await prisma.user.findUnique({
-        where: {
-          id: userId,
-        },
-      })
+    ? await db.orm.public.User.where({
+        id: userId,
+      }).first()
     : null;
 };

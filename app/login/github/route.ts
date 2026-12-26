@@ -25,7 +25,7 @@ export const GET = async () => {
   authorizationURL.searchParams.set("state", nonce);
 
   // Space delimitated-list.
-  // authorizationURL.searchParams.set("scope", "openid email");
+  //authorizationURL.searchParams.set("scope", "openid email");
 
   // store state
   const cookies = await context.cookies();

@@ -1,10 +1,10 @@
 import * as context from "next/headers";
-import prisma from "@/prisma/prisma";
 import { generateRandomId } from "@/lib/utils";
 import {
   AUTH_SESSION_COOKIE_NAME,
   createAuthSession,
 } from "@/lib/auth/auth_session";
+import { db } from "@/prisma/db";
 
 interface GithubUser {
   id: string;
@@ -28,7 +28,7 @@ export const GET = async (request: Request) => {
     // Get the token from github using code
     // Create an application/x-www-form-urlencoded request body.
     const accessTokenRequestBody = new URLSearchParams();
-    accessTokenRequestBody.set("grant_type", "authorization_code");
+    //accessTokenRequestBody.set("grant_type", "authorization_code");
     accessTokenRequestBody.set("code", code);
 
     // Must be the same as the redirect_uri parameter value in the authorization request.
@@ -49,6 +49,8 @@ export const GET = async (request: Request) => {
       process.env.GITHUB_CLIENT_SECRET,
     );
 
+    accessTokenRequestBody.set("accept", "application/json");
+
     const githubTokenResponse = await fetch(
       "https://github.com/login/oauth/access_token",
       {
@@ -61,20 +63,18 @@ export const GET = async (request: Request) => {
     );
 
     const tokenData = await githubTokenResponse.json();
+
     const githubUserResponse = await fetch("https://api.github.com/user", {
       headers: {
-        Authorization: `Bearer ${tokenData.accessToken}`,
+        Accept: "application/json",
+        Authorization: `Bearer ${tokenData.access_token}`,
       },
     });
     const githubUser: GithubUser = await githubUserResponse.json();
 
-    console.log({ githubUser });
-
-    const existingUser = await prisma.user.findUnique({
-      where: {
-        github_username: githubUser.login,
-      },
-    });
+    const existingUser = await db.orm.public.User.where({
+      github_username: githubUser.login,
+    }).first();
 
     if (existingUser) {
       const { authSessionToken } = await createAuthSession(existingUser.id);
@@ -89,11 +89,9 @@ export const GET = async (request: Request) => {
 
     const userId = generateRandomId();
 
-    await prisma.user.create({
-      data: {
-        id: userId,
-        github_username: githubUser.login,
-      },
+    await db.orm.public.User.create({
+      id: userId,
+      github_username: githubUser.login,
     });
 
     const { authSessionToken } = await createAuthSession(userId);
@@ -105,7 +103,8 @@ export const GET = async (request: Request) => {
         Location: `${process.env.NEXT_PUBLIC_BASE_URL}${process.env.NEXT_PUBLIC_BASE_PATH}`,
       },
     });
-  } catch {
+  } catch (e) {
+    console.error(e);
     return new Response(null, {
       status: 500,
     });

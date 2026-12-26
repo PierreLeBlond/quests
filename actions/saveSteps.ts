@@ -4,7 +4,7 @@ import { getUser } from "@/lib/getUser";
 import { safeAction } from "@/lib/safeAction";
 import { questInputSchema } from "@/lib/schema/questInputSchema";
 import { getUserQuest } from "@/lib/user/getUserQuest";
-import prisma from "@/prisma/prisma";
+import { db } from "@/prisma/db";
 import { Step } from "@/types/Step";
 import { revalidatePath } from "next/cache";
 
@@ -17,14 +17,9 @@ export const saveSteps = safeAction
       throw new Error("User not found");
     }
 
-    const steps = await prisma.step.findMany({
-      where: {
-        quest: {
-          id: questInput.id,
-          user_id: user.id,
-        },
-      },
-    });
+    const steps = await db.orm.public.Step.where((s) =>
+      s.quest_id.eq(questInput.id),
+    ).all();
 
     const createStepsInputs = questInput.steps.filter(
       (stepInput) => !stepInput.id,
@@ -45,47 +40,35 @@ export const saveSteps = safeAction
       id: string;
     }[];
 
-    const deleteStepsInputs = steps.filter(
-      (step: Step) =>
-        !questInput.steps.find((stepInput) => stepInput.id === step.id),
-    );
+    const deleteStepsIds = steps
+      .filter(
+        (step: Step) =>
+          !questInput.steps.find((stepInput) => stepInput.id === step.id),
+      )
+      .map((step) => step.id);
 
     await Promise.all([
-      prisma.quest.update({
-        where: {
-          id: questInput.id,
-        },
-        data: {
-          steps: {
-            deleteMany: deleteStepsInputs.map(({ id }) => ({ id })),
-          },
-        },
-      }),
+      db.orm.public.Step.where((s) => s.id.in(deleteStepsIds)).deleteAll(),
       ...updateStepsInputs.map((stepInput) =>
-        prisma.step.update({
-          where: {
-            id: stepInput.id,
-          },
-          data: {
-            description: stepInput.description,
-            done: stepInput.done,
-            index: stepInput.index,
-          },
+        db.orm.public.Step.where({
+          id: stepInput.id,
+        }).updateFirst({
+          description: stepInput.description,
+          done: stepInput.done,
+          index: stepInput.index,
         }),
       ),
       ...createStepsInputs.map(async (stepInput) =>
-        prisma.step.create({
-          data: {
-            ...stepInput,
-            quest_id: questInput.id,
-          },
+        db.orm.public.Step.create({
+          ...stepInput,
+          quest_id: questInput.id,
         }),
       ),
     ]);
 
     revalidatePath("/");
 
-    return getUserQuest(user, questInput.id);
+    return getUserQuest(user.id, questInput.id);
   });
 
 export type SaveStepsAction = typeof saveSteps;

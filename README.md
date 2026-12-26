@@ -10,10 +10,11 @@ Add into `.env.local` your development `DATABASE_URL` environment variable point
 
 `DATABASE_URL=postgres://<user>:<password>@localhost:5432/quests`
 
-run :
+#### on init or shema changes
 
-`npx prisma generate`
-`npx prisma db push`
+`pnpm prisma contract emit`
+`pnpm prisma migration plan --name <change>`
+`pnpm prisma db migrate`
 
 ### github oauth
 
@@ -38,17 +39,11 @@ And some github secrets :
 - FTP_USERNAME
 - FTP_PASSWORD
 
-Then run :
+### db migration
 
-`npx prisma generate`
-
-Though we'd better generate prisma files within github deploy action.
+`pnpm prisma migration ref set production <newest_migration_name>`
 
 commit & push to remote.
-
-If necessary, update db schema on remote server :
-
-`npx prisma migrate deploy`
 
 ### test deploymemt
 
