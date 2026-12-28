@@ -41,6 +41,12 @@ And some github secrets :
 
 ### db migration
 
+The standalone npm script should copy along the prisma folder.
+Then, on the server,
+`npm i --legacy-peer-deps`
+`npx prisma db migrate`
+should update the production db.
+
 `pnpm prisma migration ref set production <newest_migration_name>`
 
 commit & push to remote.
