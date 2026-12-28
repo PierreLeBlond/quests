@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import Link from "next/link";
-import { Quest } from "@/types/Quest";
 import { useAppStateDispatch } from "@/state/StateProvider";
 import { Item } from "./item/Item";
 import { EditMode } from "./editMode";
@@ -14,9 +13,10 @@ import { EditItem } from "./item/EditItem";
 import { CreateItem } from "./item/CreateItem";
 import { ReorderArea } from "./ReorderArea";
 import { type SaveQuestsAction } from "@/actions/saveQuests";
+import { QuestWithSteps } from "@/lib/user/getUserQuest";
 
 type QuestsProps = {
-  quests: Quest[];
+  quests: QuestWithSteps[];
   saveQuests: SaveQuestsAction;
 };
 
@@ -32,7 +32,7 @@ export function Quests({ props }: { props: QuestsProps }) {
   const [grabbedPosition, setGrabbedPosition] = useState(0);
   const [editMode, setEditMode] = useState<EditMode>("open");
 
-  const [quests, setQuests] = useState<Quest[]>(props.quests);
+  const [quests, setQuests] = useState<QuestWithSteps[]>(props.quests);
 
   // Global form state
   const { control } = useForm<{
@@ -151,7 +151,7 @@ export function Quests({ props }: { props: QuestsProps }) {
             {fields.map(({ id, name, questId }, index) => {
               const quest = quests.find(
                 (currentQuest) => currentQuest.id === questId,
-              ) as Quest;
+              ) as QuestWithSteps;
               const steps = quest ? quest.steps : [];
               const doneSteps = quest
                 ? quest.steps.filter((step) => step.done)

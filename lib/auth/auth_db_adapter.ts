@@ -10,7 +10,9 @@ export const addAuthSessionToDatabase = async (authSession: AuthSession) => {
   });
 };
 
-export const getAuthSessionFromDatabase = async (authSessionId: string) => {
+export const getAuthSessionFromDatabase = async (
+  authSessionId: string,
+): Promise<AuthSession | null> => {
   const session = await db.orm.public.Session.where({
     id: authSessionId,
   }).first();

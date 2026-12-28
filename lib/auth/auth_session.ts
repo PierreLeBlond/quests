@@ -57,7 +57,7 @@ import {
 export type AuthSession = {
   id: string;
   userId: string;
-  secretHash: Uint8Array<ArrayBuffer>;
+  secretHash: Uint8Array<ArrayBufferLike>;
   expiresAt: Date;
 };
 
@@ -129,7 +129,7 @@ export const validateAuthSessionToken = async (
   const authSessionId = tokenParts[0];
   const encodedAuthSessionSecret = tokenParts[1];
 
-  let authSessionSecret: Uint8Array<ArrayBuffer>;
+  let authSessionSecret: Uint8Array<ArrayBufferLike>;
   try {
     // Uint8Array.fromBase64() was recently added to JavaScript.
     authSessionSecret = Uint8Array.fromBase64(encodedAuthSessionSecret);
@@ -152,7 +152,7 @@ export const validateAuthSessionToken = async (
 
   const authSessionSecretHashBuffer = await crypto.subtle.digest(
     "SHA-256",
-    authSessionSecret,
+    new Uint8Array(authSessionSecret).slice().buffer,
   );
   const authSessionSecretHash = new Uint8Array(authSessionSecretHashBuffer);
   // Prevent any possibility of a timing attack by using a constant-time comparison.
@@ -183,7 +183,10 @@ export const validateAuthSessionToken = async (
   return authSession;
 };
 
-function constantTimeEqual(a: Uint8Array, b: Uint8Array): boolean {
+function constantTimeEqual(
+  a: Uint8Array<ArrayBufferLike>,
+  b: Uint8Array<ArrayBufferLike>,
+): boolean {
   if (a.byteLength !== b.byteLength) {
     return false;
   }

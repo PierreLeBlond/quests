@@ -1,6 +1,5 @@
 generator client {
   provider      = "prisma-client"
-  output        = "./generated"
   // Deploy server needs openssl 1.1.x rather than 3.x
   binaryTargets = ["native", "debian-openssl-1.1.x"]
 }
@@ -26,6 +25,17 @@ model Session {
   user        User     @relation(references: [id], fields: [userId], onDelete: Cascade)
 }
 
+model Step {
+  id          String  @id @default(uuid())
+  description String
+  done        Boolean @default(false)
+
+  index Int
+
+  quest_id String
+  quest    Quest  @relation(references: [id], fields: [quest_id], onDelete: Cascade)
+}
+
 model Quest {
   id       String  @id @default(uuid())
   name     String
@@ -39,13 +49,3 @@ model Quest {
   steps Step[]
 }
 
-model Step {
-  id          String  @id @default(uuid())
-  description String
-  done        Boolean @default(false)
-
-  index Int
-
-  quest_id String
-  quest    Quest  @relation(references: [id], fields: [quest_id], onDelete: Cascade)
-}

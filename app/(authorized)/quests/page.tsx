@@ -10,8 +10,6 @@ const QuestsPage = async () => {
   const user = await getUser();
   const quests = user ? await getUserQuests(user.id) : null;
 
-  console.log(quests);
-
   return (
     <>
       <h1 className="fixed top-0 left-0 p-2 text-3xl font-bold">Quests</h1>

@@ -1,10 +1,10 @@
-import { Quest } from "@/types/Quest";
+import { QuestWithSteps } from "@/lib/user/getUserQuest";
 
-export const getLocalQuests = (): Quest[] => {
+export const getLocalQuests = (): QuestWithSteps[] => {
   const serializedQuests = localStorage.getItem("quests");
   return serializedQuests
     ? JSON.parse(serializedQuests).sort(
-        (a: Quest, b: Quest) => a.index - b.index,
+        (a: QuestWithSteps, b: QuestWithSteps) => a.index - b.index,
       )
     : [];
 };

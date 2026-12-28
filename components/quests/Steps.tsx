@@ -14,9 +14,10 @@ import { DeleteItem } from "./item/DeleteItem";
 import { EditItem } from "./item/EditItem";
 import { Step } from "@/types/Step";
 import { type SaveStepsAction } from "@/actions/saveSteps";
+import { QuestWithSteps } from "@/lib/user/getUserQuest";
 
 type StepsProps = {
-  quest: Quest;
+  quest: QuestWithSteps;
   saveSteps: SaveStepsAction;
 };
 

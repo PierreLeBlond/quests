@@ -1,17 +1,17 @@
 "use client";
 
 import { getLocalQuests } from "@/lib/local/getLocalQuests";
-import { Quest } from "@/types/Quest";
+import { QuestWithSteps } from "@/lib/user/getUserQuest";
 import { createContext, useContext, useEffect, useState } from "react";
 
-export const LocalQuestsContext = createContext<Quest[] | null>(null);
+export const LocalQuestsContext = createContext<QuestWithSteps[] | null>(null);
 
 export function LocalQuestsProvider({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const [localQuests, setLocalQuests] = useState<Quest[] | null>(null);
+  const [localQuests, setLocalQuests] = useState<QuestWithSteps[] | null>(null);
 
   useEffect(() => {
     setLocalQuests(getLocalQuests());
