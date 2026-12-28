@@ -5,7 +5,7 @@ export const GET = async () => {
     // Generate 32 random bytes and encode it into a string with hex encoding (64-character string).
     const nonceSource = new Uint8Array(32);
     crypto.getRandomValues(nonceSource);
-    const nonce = nonceSource.toHex();
+    const nonce = Buffer.from(nonceSource).toString("hex");
 
     // Use the authorization server's authorization endpoint.
     const authorizationURL = new URL(
@@ -14,7 +14,7 @@ export const GET = async () => {
 
     authorizationURL.searchParams.set("response_type", "code");
     if (!process.env.GITHUB_CLIENT_ID) {
-      throw new Error("Missing github client id or secret");
+      throw new Error("Missing github client id");
     }
     authorizationURL.searchParams.set(
       "client_id",

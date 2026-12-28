@@ -88,7 +88,7 @@ export const createAuthSession = async (
   const secretHashBuffer = await crypto.subtle.digest("SHA-256", secret);
   const secretHash = new Uint8Array(secretHashBuffer);
 
-  const token = id + "." + secret.toBase64();
+  const token = id + "." + Buffer.from(secret).toString("base64");
 
   const authSession: AuthSession = {
     id,
@@ -131,9 +131,11 @@ export const validateAuthSessionToken = async (
 
   let authSessionSecret: Uint8Array<ArrayBufferLike>;
   try {
-    // Uint8Array.fromBase64() was recently added to JavaScript.
-    authSessionSecret = Uint8Array.fromBase64(encodedAuthSessionSecret);
-  } catch {
+    authSessionSecret = Uint8Array.from(
+      Buffer.from(encodedAuthSessionSecret, "base64"),
+    );
+  } catch (e) {
+    console.error(e);
     return null;
   }
 
