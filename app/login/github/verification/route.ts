@@ -12,6 +12,8 @@ interface GithubUser {
 }
 
 export const GET = async (request: Request) => {
+  console.log("trying verification...");
+
   const { searchParams } = new URL(request.url);
   const state = searchParams.get("state");
   const code = searchParams.get("code");
@@ -41,6 +43,7 @@ export const GET = async (request: Request) => {
     // See comment on Authorization header.
     // Client secret is optional if you didn't get one when you registered the OAuth client.
     if (!process.env.GITHUB_CLIENT_ID || !process.env.GITHUB_CLIENT_SECRET) {
+      console.error("Missing github client id or secret");
       throw new Error("Missing github client id or secret");
     }
     accessTokenRequestBody.set("client_id", process.env.GITHUB_CLIENT_ID);
@@ -50,6 +53,8 @@ export const GET = async (request: Request) => {
     );
 
     accessTokenRequestBody.set("accept", "application/json");
+
+    console.log("trying to fetch token...");
 
     const githubTokenResponse = await fetch(
       "https://github.com/login/oauth/access_token",
@@ -63,6 +68,10 @@ export const GET = async (request: Request) => {
     );
 
     const tokenData = await githubTokenResponse.json();
+
+    console.log(
+      `Here's you'r token : ${tokenData.access_token}, please revoke it immediatly`,
+    );
 
     const githubUserResponse = await fetch("https://api.github.com/user", {
       headers: {
@@ -89,6 +98,8 @@ export const GET = async (request: Request) => {
 
     const userId = generateRandomId();
 
+    console.log(userId);
+
     await db.orm.public.User.create({
       id: userId,
       github_username: githubUser.login,
@@ -96,6 +107,8 @@ export const GET = async (request: Request) => {
 
     const { authSessionToken } = await createAuthSession(userId);
     cookies.set(AUTH_SESSION_COOKIE_NAME, authSessionToken);
+
+    console.log("done.");
 
     return new Response(null, {
       status: 302,
